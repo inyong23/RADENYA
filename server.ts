@@ -1,13 +1,8 @@
 import express, { Request, Response } from 'express';
 import { Pool } from 'pg'; // <--- 1. IMPORT DRIVER POSTGRESQL
-import express, { Request, Response } from 'express';
-import { Pool } from 'pg';
 import cors from 'cors'; //
 const app = express();
 app.use(cors());         //
-app.use(express.json());
-
-const app = express();
 app.use(express.json());
 
 // 2. SETTING CONFIG KONEKSI KE LAPTOP LU
