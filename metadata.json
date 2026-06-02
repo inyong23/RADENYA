@@ -1,0 +1,8 @@
+{
+  "name": "Radennya",
+  "description": "An AI-powered cashier and inventory management system with sales analytics, trend reporting, and automated add-on suggestions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
