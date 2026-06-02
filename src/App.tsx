@@ -28,7 +28,33 @@ export default function App() {
   const [newPassword, setNewPassword] = useState('');
   const [setupError, setSetupError] = useState('');
   const [isFirstInit, setIsFirstInit] = useState(false);
-
+ // ✅ TAMBAHAN BARU — Init app
+  useEffect(() => {
+    const initApp = async () => {
+      try {
+        await seedInitialData();
+        const savedUid = localStorage.getItem('radennya_logged_in_uid');
+        if (savedUid) {
+          const userProfile = await getUserProfile(savedUid);
+          if (userProfile && userProfile.active) {
+            setProfile(userProfile);
+            setDefaultTab(userProfile.role);
+          } else {
+            localStorage.removeItem('radennya_logged_in_uid');
+            setIsFirstInit(true);
+          }
+        } else {
+          setIsFirstInit(true);
+        }
+      } catch (e) {
+        console.error("Init error:", e);
+      } finally {
+        setLoading(false); // ← INI KUNCI UTAMANYA
+      }
+    };
+    initApp();
+  }, []);
+  
  useEffect(() => {
     const syncOfflineOrders = async () => {
       const offlineQueue = JSON.parse(localStorage.getItem('offline_orders') || '[]');
@@ -154,7 +180,19 @@ export default function App() {
       //</div>
     //);
   //}
-
+ // ✅ TAMBAHAN BARU — Loading screen saat init
+  if (loading && !profile) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-brand-bg">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-12 h-12 text-brand-accent animate-spin" />
+          <p className="text-slate-500 font-mono text-[10px] uppercase tracking-widest">
+            Initializing System...
+          </p>
+        </div>
+      </div>
+    );
+  }
   if (!profile) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-brand-bg p-4 selection:bg-brand-accent/30">
@@ -209,7 +247,7 @@ export default function App() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={false}
               className="w-full py-5 mt-4 bg-brand-accent hover:bg-emerald-400 disabled:opacity-50 text-black rounded-2xl font-bold uppercase tracking-[0.2em] text-[10px] transition-all shadow-2xl shadow-brand-accent/20 active:scale-95 flex items-center justify-center gap-3"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
