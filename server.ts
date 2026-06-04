@@ -1,3 +1,19 @@
+import express from 'express';
+import { Pool } from 'pg';
+import dotenv from 'dotenv';
+
+// 1. WAJIB PANGGIL INI DI BARIS PALING ATAS BIAR .ENV NYA KEBACA
+dotenv.config();
+
+// 2. SEKARANG KONFIGURASI POOL LU JADI AMAN SEPERTI INI
+const pool = new Pool({
+  user: 'postgres',
+  host: 'localhost',
+  database: process.env.DB_NAME || 'radennya_db',
+  password: process.env.DB_PASSWORD, // <--- DETIK INI PASSWORD LU SUDAH GAIB 🛡️
+  port: parseInt(process.env.DB_PORT || '5432'),
+});
+
 import express, { Request, Response } from 'express';
 import { Pool } from 'pg';
 import cors from 'cors';
@@ -5,14 +21,6 @@ import cors from 'cors';
 const app = express();
 app.use(cors());
 app.use(express.json());
-
-const pool = new Pool({
-  user: 'postgres',
-  host: 'localhost',
-  database: 'postgres',
-  password: 'RFBROTHER1453',
-  port: 5432,
-});
 
 // ── INIT SEMUA TABEL ──────────────────────────────────────────
 const initDatabase = async () => {
