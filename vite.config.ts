@@ -40,8 +40,9 @@ export default defineConfig(({mode}) => {
     },
     server: {
       // 1. PINDAHIN GERBANG FRONTEND KE 5173 BIAR GAK TABRAKAN
+      host:true,
       port: 5173,
-      allowedHosts: ['decade-seventeen-paternal.ngrok-free.dev'],
+      allowedHosts: ['creative-rewire-ongoing.ngrok-free.dev'],
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       // 2. PASANG JEMBATAN KE BACKEND 3000
