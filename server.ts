@@ -1,26 +1,31 @@
-import express from 'express';
-import { Pool } from 'pg';
-import dotenv from 'dotenv';
-
-// 1. WAJIB PANGGIL INI DI BARIS PALING ATAS BIAR .ENV NYA KEBACA
-dotenv.config();
-
-// 2. SEKARANG KONFIGURASI POOL LU JADI AMAN SEPERTI INI
-const pool = new Pool({
-  user: 'postgres',
-  host: 'localhost',
-  database: process.env.DB_NAME || 'radennya_db',
-  password: process.env.DB_PASSWORD, // <--- DETIK INI PASSWORD LU SUDAH GAIB 🛡️
-  port: parseInt(process.env.DB_PORT || '5432'),
-});
-
 import express, { Request, Response } from 'express';
 import { Pool } from 'pg';
 import cors from 'cors';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const app = express();
+const pool = new Pool({
+  user: process.env.DB_USER || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  database: process.env.DB_NAME || 'radennya_db',
+  password: process.env.DB_PASSWORD,
+  port: parseInt(process.env.DB_PORT || '5432'),
+});
+
 app.use(cors());
 app.use(express.json());
+
+// Test koneksi DB saat startup
+pool.connect((err, client, release) => {
+  if (err) {
+    console.error('❌ Gagal konek ke database:', err.message);
+  } else {
+    console.log('✅ Database terkoneksi');
+    release();
+  }
+});
 
 // ── INIT SEMUA TABEL ──────────────────────────────────────────
 const initDatabase = async () => {
@@ -428,7 +433,6 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
   try {
     await client.query('BEGIN');
 
-    // Users
     for (const u of users || []) {
       await client.query(
         `INSERT INTO users (uid, username, password, display_name, role, active, email, photo_url)
@@ -437,7 +441,6 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
       );
     }
 
-    // Products
     for (const p of products || []) {
       await client.query(
         `INSERT INTO products (id, name, category, price, hpp, stock_level, unit, sate_count, lontong_count, sambal_count)
@@ -447,7 +450,6 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
       );
     }
 
-    // Orders + items + jurnal
     for (const o of orders || []) {
       await client.query(
         `INSERT INTO orders (id, invoice_id, total, type, payment_method, amount_paid, cashier_name, timestamp)
@@ -461,7 +463,6 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
           [o.id, item.productId, item.name, item.quantity, item.price, item.type]
         );
       }
-      // Jurnal per order
       const accountCodeKas = o.paymentMethod === 'qris' ? '1120' : '1110';
       const accountNameKas = o.paymentMethod === 'qris' ? 'Bank / QRIS' : 'Kas Di Tangan';
       await client.query(
@@ -476,7 +477,6 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
       );
     }
 
-    // Audit logs
     for (const a of audit || []) {
       await client.query(
         `INSERT INTO audit_logs (id, username, action, details, timestamp)
@@ -485,7 +485,6 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
       );
     }
 
-    // Stock logs
     for (const l of logs || []) {
       await client.query(
         `INSERT INTO stock_logs (id, product_id, quantity, type, reason, timestamp)
@@ -504,6 +503,10 @@ app.post('/api/migrate', async (req: Request, res: Response) => {
     client.release();
   }
 });
+
+// ── START SERVER ──────────────────────────────────────────────
+export { pool };
+export default app;
 
 app.listen(3000, () => {
   console.log('🚀 Server Radennya Taichan running on http://localhost:3000');
